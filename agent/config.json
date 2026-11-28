@@ -1,0 +1,43 @@
+{
+  "account": {
+    "id": "5829945",
+    "market": 100,
+    "mode": "paper",
+    "starting_equity": 100000,
+    "currency": "USD"
+  },
+  "risk": {
+    "risk_per_trade_pct": 10,
+    "daily_loss_stop_pct": 20,
+    "weekly_drawdown_stop_pct": 30,
+    "max_open_positions": 1,
+    "max_gross_exposure_pct": 80,
+    "max_short_exposure_pct": 40,
+    "drawdown_kill_pct": 6,
+    "consecutive_loss_halt": 3,
+    "no_averaging_down": true,
+    "long_options_only": true,
+    "flat_by_et": "12:30",
+    "option_price_min": 0.8,
+    "option_price_max": 2.0
+  },
+  "strategy": {
+    "name": "spy_momentum_reversal_0dte",
+    "underlying": "US.SPY",
+    "long_invalidation": 725.5,
+    "short_break": 724.6,
+    "short_invalidation": 726.5,
+    "short_target_half": 721.0,
+    "short_target_flat": 718.0,
+    "option_stop_loss_pct": 50,
+    "take_profit_half_pct": 50,
+    "take_profit_full_pct": 100
+  },
+  "small_account_playbook": {
+    "nav": 2000,
+    "risk_per_trade_usd": 200,
+    "sizing_formula": "contracts = floor(risk_budget_usd / (option_price * 100))",
+    "daily_loss_stop_usd": 400,
+    "note": "Premium is treated as the true max loss; never rely on a stop filling. Keep >=90% cash."
+  }
+}

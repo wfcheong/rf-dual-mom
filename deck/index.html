@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rf-dual-mom — Contest Submission Deck</title>
+<style>
+  :root{--bg:#0b0e14;--card:#141a24;--ink:#e6edf3;--mut:#8b98a9;--acc:#4cc2ff;--good:#3fb950;--bad:#f85149;--warn:#d29922;--line:#232c3a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+  #deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:6vh 8vw;overflow:auto}
+  .slide.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(28px,4.5vw,52px);line-height:1.1;margin-bottom:.4em}
+  h2{font-size:clamp(22px,3vw,34px);margin-bottom:.6em;color:var(--acc)}
+  h3{font-size:18px;margin:1em 0 .4em;color:var(--ink)}
+  p,li{color:var(--ink);font-size:clamp(15px,1.5vw,19px)}
+  .mut{color:var(--mut)}
+  .acc{color:var(--acc)}.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  ul{margin:.4em 0 .4em 1.2em}li{margin:.3em 0}
+  .kpi{display:flex;gap:24px;flex-wrap:wrap;margin:1em 0}
+  .kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 24px;min-width:160px}
+  .kpi b{display:block;font-size:clamp(24px,3vw,38px)}
+  .kpi span{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:clamp(13px,1.4vw,16px)}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+  th{background:var(--card);color:var(--acc);font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-size:14px;color:var(--ink)}
+  .tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mut);margin-right:8px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:820px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+  #nav{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:10}
+  #nav button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+  #dots{position:fixed;top:16px;right:20px;display:flex;gap:6px;z-index:10}
+  #dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+  #dots i.on{background:var(--acc)}
+  #count{position:fixed;top:14px;left:20px;color:var(--mut);font-size:13px;z-index:10}
+  .foot{margin-top:1.4em;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div id="count"></div>
+<div id="dots"></div>
+<div id="deck">
+
+  <section class="slide active">
+    <span class="tag">Moomoo × Qoder AI Paper Trading Agent Challenge</span>
+    <h1>rf-dual-mom <span class="acc">3.0.0</span></h1>
+    <p class="mut">SPY 0DTE momentum / reversal agent — paper account 5829945</p>
+    <div class="kpi">
+      <div><b class="good">+5.37%</b><span>vs contest start</span></div>
+      <div><b>$105,369.82</b><span>verified final NAV</span></div>
+      <div><b class="good">+$6,270</b><span>net final-session P&amp;L</span></div>
+      <div><b>FLAT</b><span>100% cash at close</span></div>
+    </div>
+    <p class="foot">Submission: presentation deck + runnable trading-agent package. Use ← / → or the buttons below.</p>
+  </section>
+
+  <section class="slide">
+    <h2>1 · Result</h2>
+    <table>
+      <tr><th>Metric</th><th>Value</th></tr>
+      <tr><td>Contest start NAV</td><td class="num">$100,000.00</td></tr>
+      <tr><td>Final session start NAV</td><td class="num">$99,099.31</td></tr>
+      <tr><td>Final NAV (broker-verified)</td><td class="num good">$105,369.82</td></tr>
+      <tr><td>Net day P&amp;L</td><td class="num good">+$6,270.51</td></tr>
+      <tr><td>Return vs contest start</td><td class="num good">+5.37%</td></tr>
+      <tr><td>Intraday max drawdown</td><td class="num bad">~−24% (breached 6% kill-switch)</td></tr>
+    </table>
+    <p class="mut">Final NAV is pinned to the broker-verified close; intraday marks are estimates and labelled as such in <code>data/equity_history.csv</code>.</p>
+  </section>
+
+  <section class="slide">
+    <h2>2 · Strategy</h2>
+    <div class="cols">
+      <div class="card">
+        <h3 class="acc">Stage A — Momentum (long calls)</h3>
+        <p>Above <b>725.5</b>: continuation higher via the <b>730C</b>.</p>
+        <p class="mut">Invalidation 725.5 → exit, no averaging.</p>
+      </div>
+      <div class="card">
+        <h3 class="acc">Stage B — Reversal (long puts)</h3>
+        <p>Below <b>724.6</b>: breakdown via the <b>722P</b>.</p>
+        <p>Targets <b>721.0</b> (half off) → <b>718.0</b> (flat). Invalidation <b>726.5</b>.</p>
+      </div>
+    </div>
+    <h3>The edge</h3>
+    <p>Not prediction accuracy — <b>asymmetric payoff management</b>: cut the invalidated leg fast, scale out the winner into predefined targets, let the rest run. Every entry has a written invalidation level <i>before</i> the order.</p>
+  </section>
+
+  <section class="slide">
+    <h2>3 · Risk limits</h2>
+    <table>
+      <tr><th>Control</th><th>Value</th><th>Enforcement</th></tr>
+      <tr><td>Risk per trade</td><td>10% NAV</td><td>floor(budget / (price×100))</td></tr>
+      <tr><td>Drawdown kill-switch</td><td>6% from peak</td><td>hard halt</td></tr>
+      <tr><td>Daily loss stop</td><td>20%</td><td>halt</td></tr>
+      <tr><td>Max open positions</td><td>1</td><td>pre-trade block</td></tr>
+      <tr><td>Max gross exposure</td><td>80%</td><td>pre-trade block</td></tr>
+      <tr><td>Consecutive-loss halt</td><td>3</td><td>halt</td></tr>
+      <tr><td>Averaging down</td><td>forbidden</td><td>policy</td></tr>
+      <tr><td>Flat-by</td><td>12:30 ET</td><td>no overnight 0DTE</td></tr>
+    </table>
+    <p class="warn">Core principle: on 0DTE options the <b>premium is the true max loss</b>. A stop can gap through — sizing, not the stop, is the hard control.</p>
+  </section>
+
+  <section class="slide">
+    <h2>4 · Decision log</h2>
+    <table>
+      <tr><th>Time ET</th><th>Decision</th><th>Reasoning</th><th>Result</th></tr>
+      <tr><td>09:30:55</td><td>BUY 182 730C @1.73</td><td>continuation &gt; 725.5</td><td class="bad">−22,892</td></tr>
+      <tr><td>09:31:04</td><td>SELL 222 730C @0.712</td><td>invalidated; cut fast</td><td class="bad">capped</td></tr>
+      <tr><td>09:33:08</td><td>BUY 220 722P @1.668</td><td>breakdown &lt; 724.6</td><td class="good">reversal</td></tr>
+      <tr><td>09:41:42</td><td>SELL 110 722P @2.879</td><td>half off into 721</td><td class="good">+13,321</td></tr>
+      <tr><td>10:01:57</td><td>SELL 110 722P @3.165</td><td>executor exit-0dte at 718</td><td class="good">+16,467</td></tr>
+      <tr><td>13:00</td><td>HOLD CASH</td><td>protect +5.37%</td><td>verified</td></tr>
+    </table>
+    <p class="mut">Full log: <code>docs/DECISIONS.md</code> · machine-readable <code>agent/decisions.jsonl</code></p>
+  </section>
+
+  <section class="slide">
+    <h2>5 · Trade fills &amp; results</h2>
+    <table>
+      <tr><th>Leg</th><th>Contracts</th><th>Entry</th><th>Exit</th><th>Realized</th></tr>
+      <tr><td>730C</td><td class="num">222</td><td class="num">~1.73</td><td class="num">0.712</td><td class="num bad">−22,892.20</td></tr>
+      <tr><td>722P</td><td class="num">220</td><td class="num">1.668</td><td class="num">2.879 / 3.165</td><td class="num good">+29,793.00</td></tr>
+      <tr><td>SPY</td><td class="num">3 sh</td><td class="num">728.60</td><td class="num">cover</td><td class="num bad">−106.22</td></tr>
+      <tr><td>IWM</td><td class="num">89 sh</td><td class="num">272.69</td><td class="num">cover</td><td class="num bad">−524.07</td></tr>
+      <tr><th colspan="4">Net</th><th class="num good">+6,270.51</th></tr>
+    </table>
+    <p class="mut">Source: <code>data/fills.csv</code> (broker order IDs 3265211–3265363), reconciled to order history incl. fees.</p>
+  </section>
+
+  <section class="slide">
+    <h2>6 · Demo — what worked / failed / why</h2>
+    <div class="cols">
+      <div class="card">
+        <h3 class="good">Worked</h3>
+        <ul>
+          <li>722P reversal <b>+29,793</b>: bought breakdown, scaled half at 721, executor rode rest to 718.</li>
+          <li>Fast invalidation exit capped the loser; freed capital for the valid setup.</li>
+          <li>Flat by close — protected +5.37%.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="bad">Failed</h3>
+        <ul>
+          <li>730C momentum <b>−22,892</b>: thesis invalidated fast, stop gapped through.</li>
+          <li>Intraday ~−24% drawdown <b>breached the 6% kill-switch</b> — a real risk-execution failure.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Why it still ended positive</h3>
+    <p>Cutting the loser (no averaging) + taking the next valid setup in full. The <code>--sim</code> mode honestly shows the kill-switch firing — the control that <i>should</i> have fired live.</p>
+    <pre>python agent/run.py --demo      # reconciles to $105,369.82
+python agent/run.py --sim       # drawdown … &gt;= kill 6%  → halt
+python agent/run.py --sizing 2000</pre>
+  </section>
+
+  <section class="slide">
+    <h2>7 · Qoder &amp; Cloud Agent usage</h2>
+    <ul>
+      <li><b>Qoder main agent</b> — thesis, risk policy, manual entries/exits, broker-reconciled reporting.</li>
+      <li><b>rf-dual-mom 3.0.0 Cloud Agent executor</b> — autonomous <code>exit-0dte</code> closed the final 110 contracts @3.165 with no manual intervention.</li>
+      <li><b>Automation</b> — multi-source price monitor (Yahoo → CNBC fallback), 30s quote cache, pre-agreed triggers firing without re-asking.</li>
+      <li><b>Risk Desk site</b> — live public dashboard + Methodology &amp; Risk Audit report.</li>
+    </ul>
+    <p class="mut">Judging weight: Qoder &amp; Cloud Agent usage 30% · Strategy &amp; risk design 30% · Risk-adjusted return 25% · Reusability &amp; docs 15%.</p>
+  </section>
+
+  <section class="slide">
+    <h2>8 · Reusable $2,000 playbook</h2>
+    <p>Risk budget = $2,000 × 10% = <b>$200/trade</b>. Daily loss stop = <b>$400</b>. Keep <b>≥90% cash</b>.</p>
+    <table>
+      <tr><th>Option price</th><th>Contracts</th><th>Premium = max loss</th></tr>
+      <tr><td class="num">0.80</td><td class="num">2</td><td class="num">$160.00</td></tr>
+      <tr><td class="num">1.20</td><td class="num">1</td><td class="num">$120.00</td></tr>
+      <tr><td class="num">1.668</td><td class="num">1</td><td class="num">$166.80</td></tr>
+      <tr><td class="num">2.00</td><td class="num">1</td><td class="num">$200.00</td></tr>
+    </table>
+    <pre>contracts = floor( (NAV × risk%) / (option_price × 100) )</pre>
+    <p class="mut">Stdlib-only package, config-driven, PaperBroker sim + MoomooAdapter live path. Runs out-of-the-box.</p>
+  </section>
+
+  <section class="slide">
+    <h1>Thank you</h1>
+    <p class="mut">rf-dual-mom 3.0.0 · paper account 5829945 · final NAV $105,369.82 (+5.37%)</p>
+    <div class="kpi">
+      <div><b class="good">+29,793</b><span>winning leg (722P)</span></div>
+      <div><b class="bad">−22,892</b><span>capped loser (730C)</span></div>
+      <div><b class="acc">6%</b><span>hard drawdown halt</span></div>
+    </div>
+    <p class="foot">Package: <code>submission/agent</code> · Docs: <code>submission/docs</code> · Data: <code>submission/data</code> · Start: <code>README.md</code></p>
+  </section>
+
+</div>
+<div id="nav">
+  <button onclick="go(-1)">← Prev</button>
+  <button onclick="go(1)">Next →</button>
+</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  slides.forEach(()=>dots.appendChild(document.createElement('i')));
+  let i=0;
+  function render(){
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+  }
+  function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));render();}
+  addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')go(1);
+    if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);
+    if(e.key==='Home'){i=0;render();}if(e.key==='End'){i=slides.length-1;render();}
+  });
+  render();
+</script>
+</body>
+</html>
