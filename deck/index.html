@@ -19,6 +19,8 @@
   p,li{color:var(--ink);font-size:clamp(15px,1.5vw,19px)}
   .mut{color:var(--mut)}
   .acc{color:var(--acc)}.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  a{color:var(--acc);text-decoration:none;border-bottom:1px solid var(--line)}
+  a:hover{border-bottom-color:var(--acc)}
   ul{margin:.4em 0 .4em 1.2em}li{margin:.3em 0}
   .kpi{display:flex;gap:24px;flex-wrap:wrap;margin:1em 0}
   .kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 24px;min-width:160px}
@@ -59,6 +61,7 @@
       <div><b>FLAT</b><span>100% cash at close</span></div>
     </div>
     <p class="foot">Submission: presentation deck + runnable trading-agent package. Use ← / → or the buttons below.</p>
+    <p class="foot">Runnable package (stdlib-only Python): <a href="https://github.com/wfcheong/rf-dual-mom" target="_blank" rel="noopener">github.com/wfcheong/rf-dual-mom</a> · run <code>python agent/run.py --demo</code></p>
   </section>
 
   <section class="slide">
@@ -76,15 +79,19 @@
   </section>
 
   <section class="slide">
-    <h2>2 · Strategy</h2>
+    <h2>2 · Strategy arc (two phases)</h2>
+    <div class="card" style="margin-bottom:18px">
+      <h3 class="acc">Phase 1 (11-18 → 11-24) — rf-dual-mom 2.1.0 distribution short</h3>
+      <p>Wyckoff <b>Stage 3 distribution → Stage 4 markdown</b> thesis on SPY (A/D divergence, SOW/SC volume). Expressed as <b>short SPY / IWM stock</b>: IWM 44 @269.182 (11-18), SPY 16 @714.02 + IWM 45 @264.474 (11-20). Anchors: fade 735–745, break 686.75, invalidation close &gt;760. Partial cover 11-24 (rf-probe 3.0.0, SPY 13 @718.826); remainder covered 11-27. Realized <b class="bad">−$630.29</b> — direction thesis held but the short bled into the gap-up.</p>
+    </div>
     <div class="cols">
       <div class="card">
-        <h3 class="acc">Stage A — Momentum (long calls)</h3>
+        <h3 class="acc">Phase 2 · Stage A — Momentum (long calls)</h3>
         <p>Above <b>725.5</b>: continuation higher via the <b>730C</b>.</p>
         <p class="mut">Invalidation 725.5 → exit, no averaging.</p>
       </div>
       <div class="card">
-        <h3 class="acc">Stage B — Reversal (long puts)</h3>
+        <h3 class="acc">Phase 2 · Stage B — Reversal (long puts)</h3>
         <p>Below <b>724.6</b>: breakdown via the <b>722P</b>.</p>
         <p>Targets <b>721.0</b> (half off) → <b>718.0</b> (flat). Invalidation <b>726.5</b>.</p>
       </div>
@@ -110,7 +117,27 @@
   </section>
 
   <section class="slide">
-    <h2>4 · Decision log</h2>
+    <h2>4 · Full contest trade log (11-18 → 11-27)</h2>
+    <table>
+      <tr><th>Date</th><th>Order</th><th>Leg</th><th>Side</th><th>Qty</th><th>Avg fill</th><th>Purpose</th></tr>
+      <tr><td>11-18</td><td>3249799</td><td>IWM</td><td>SELL short</td><td class="num">44</td><td class="num">269.182</td><td>2.1.0 distribution short</td></tr>
+      <tr><td>11-20</td><td>3255942</td><td>SPY</td><td>SELL short</td><td class="num">16</td><td class="num">714.02</td><td>2.1.0 distribution short</td></tr>
+      <tr><td>11-20</td><td>3255949</td><td>IWM</td><td>SELL short</td><td class="num">45</td><td class="num">264.474</td><td>2.1.0 add short</td></tr>
+      <tr><td>11-24</td><td>3262119</td><td>SPY</td><td>BUY cover</td><td class="num">13</td><td class="num">718.826</td><td>rf-probe 3.0.0 partial cover</td></tr>
+      <tr><td>11-27</td><td>3265211</td><td>SPY</td><td>BUY cover</td><td class="num">3</td><td class="num">728.60</td><td>close remaining short</td></tr>
+      <tr><td>11-27</td><td>3265212</td><td>IWM</td><td>BUY cover</td><td class="num">89</td><td class="num">272.69</td><td>close remaining short</td></tr>
+      <tr><td>11-27</td><td>3265213</td><td>730C</td><td>BUY</td><td class="num">40</td><td class="num">1.80</td><td>sprint v1 (partial, then cancelled)</td></tr>
+      <tr><td>11-27</td><td>3265216</td><td>730C</td><td>BUY</td><td class="num">182</td><td class="num">1.73</td><td>sprint v2</td></tr>
+      <tr><td>11-27</td><td>3265254</td><td>730C</td><td>SELL</td><td class="num">222</td><td class="num">0.712</td><td>stop 725.5 — cut all</td></tr>
+      <tr><td>11-27</td><td>3265270</td><td>722P</td><td>BUY</td><td class="num">220</td><td class="num">1.668</td><td>reversal on 724.6 break</td></tr>
+      <tr><td>11-27</td><td>3265295</td><td>722P</td><td>SELL</td><td class="num">110</td><td class="num">2.879</td><td>half off into 721</td></tr>
+      <tr><td>11-27</td><td>3265363</td><td>722P</td><td>SELL</td><td class="num">110</td><td class="num">3.165</td><td>executor exit-0dte at 718</td></tr>
+    </table>
+    <p class="mut">All filled orders from broker sim history (account 5829945). Cancelled/no-fill: F connectivity test 3245964. Stock shorts (11-18/11-20) realized −$630.29 combined; options legs see slide 6.</p>
+  </section>
+
+  <section class="slide">
+    <h2>5 · Final-session decision log</h2>
     <table>
       <tr><th>Time ET</th><th>Decision</th><th>Reasoning</th><th>Result</th></tr>
       <tr><td>09:30:55</td><td>BUY 182 730C @1.73</td><td>continuation &gt; 725.5</td><td class="bad">−22,892</td></tr>
@@ -124,7 +151,7 @@
   </section>
 
   <section class="slide">
-    <h2>5 · Trade fills &amp; results</h2>
+    <h2>6 · Trade fills &amp; results</h2>
     <table>
       <tr><th>Leg</th><th>Contracts</th><th>Entry</th><th>Exit</th><th>Realized</th></tr>
       <tr><td>730C</td><td class="num">222</td><td class="num">~1.73</td><td class="num">0.712</td><td class="num bad">−22,892.20</td></tr>
@@ -137,7 +164,7 @@
   </section>
 
   <section class="slide">
-    <h2>6 · Demo — what worked / failed / why</h2>
+    <h2>7 · Demo — what worked / failed / why</h2>
     <div class="cols">
       <div class="card">
         <h3 class="good">Worked</h3>
@@ -159,11 +186,11 @@
     <p>Cutting the loser (no averaging) + taking the next valid setup in full. The <code>--sim</code> mode honestly shows the kill-switch firing — the control that <i>should</i> have fired live.</p>
     <pre>python agent/run.py --demo      # reconciles to $105,369.82
 python agent/run.py --sim       # drawdown … &gt;= kill 6%  → halt
-python agent/run.py --sizing 2000</pre>
+python agent/run.py --sizing 10000</pre>
   </section>
 
   <section class="slide">
-    <h2>7 · Qoder &amp; Cloud Agent usage</h2>
+    <h2>8 · Qoder &amp; Cloud Agent usage</h2>
     <ul>
       <li><b>Qoder main agent</b> — thesis, risk policy, manual entries/exits, broker-reconciled reporting.</li>
       <li><b>rf-dual-mom 3.0.0 Cloud Agent executor</b> — autonomous <code>exit-0dte</code> closed the final 110 contracts @3.165 with no manual intervention.</li>
@@ -174,14 +201,14 @@ python agent/run.py --sizing 2000</pre>
   </section>
 
   <section class="slide">
-    <h2>8 · Reusable $2,000 playbook</h2>
-    <p>Risk budget = $2,000 × 10% = <b>$200/trade</b>. Daily loss stop = <b>$400</b>. Keep <b>≥90% cash</b>.</p>
+    <h2>9 · Reusable $10,000 playbook</h2>
+    <p>Risk budget = $10,000 × 10% = <b>$1,000/trade</b>. Daily loss stop = <b>$2,000</b>. Keep <b>≥90% cash</b>.</p>
     <table>
       <tr><th>Option price</th><th>Contracts</th><th>Premium = max loss</th></tr>
-      <tr><td class="num">0.80</td><td class="num">2</td><td class="num">$160.00</td></tr>
-      <tr><td class="num">1.20</td><td class="num">1</td><td class="num">$120.00</td></tr>
-      <tr><td class="num">1.668</td><td class="num">1</td><td class="num">$166.80</td></tr>
-      <tr><td class="num">2.00</td><td class="num">1</td><td class="num">$200.00</td></tr>
+      <tr><td class="num">0.80</td><td class="num">12</td><td class="num">$960.00</td></tr>
+      <tr><td class="num">1.20</td><td class="num">8</td><td class="num">$960.00</td></tr>
+      <tr><td class="num">1.668</td><td class="num">5</td><td class="num">$834.00</td></tr>
+      <tr><td class="num">2.00</td><td class="num">5</td><td class="num">$1,000.00</td></tr>
     </table>
     <pre>contracts = floor( (NAV × risk%) / (option_price × 100) )</pre>
     <p class="mut">Stdlib-only package, config-driven, PaperBroker sim + MoomooAdapter live path. Runs out-of-the-box.</p>
@@ -193,9 +220,11 @@ python agent/run.py --sizing 2000</pre>
     <div class="kpi">
       <div><b class="good">+29,793</b><span>winning leg (722P)</span></div>
       <div><b class="bad">−22,892</b><span>capped loser (730C)</span></div>
+      <div><b class="bad">−630</b><span>Phase 1 stock shorts</span></div>
       <div><b class="acc">6%</b><span>hard drawdown halt</span></div>
     </div>
-    <p class="foot">Package: <code>submission/agent</code> · Docs: <code>submission/docs</code> · Data: <code>submission/data</code> · Start: <code>README.md</code></p>
+    <p class="mut">Reconciliation: +29,793.00 − 22,892.20 − 630.29 = <b class="good">+6,270.51</b> net (fees included). Full 12-order log on slide 4, per-leg fills on slide 6.</p>
+    <p class="foot">Runnable package: <a href="https://github.com/wfcheong/rf-dual-mom" target="_blank" rel="noopener">github.com/wfcheong/rf-dual-mom</a> · <code>agent/</code> code · <code>docs/</code> strategy/risk/decisions/results/demo · <code>data/</code> fills &amp; equity · start at <code>README.md</code></p>
   </section>
 
 </div>
